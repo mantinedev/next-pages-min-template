@@ -20,7 +20,8 @@
     "glob@npm:^14.0.2": "^14.0.6",
     "minimatch@npm:^10.2.2": "^11.0.8",
     "minimatch@npm:^11.0.1": "^11.0.8",
-    "minimatch@npm:^11.0.5": "^11.0.8"
+    "minimatch@npm:^11.0.5": "^11.0.8",
+    "cross-spawn@npm:^7.0.6": "^7.1.0"
   },
   "scripts": {
     "dev": "concurrently -p none 'serwist build --watch' 'next dev'",
