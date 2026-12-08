@@ -44,6 +44,7 @@
     "@serwist/next": "^9.0.10",
     "@tabler/icons-react": "^3.22.0",
     "@types/react": "18",
+    "blobatar": "^2.0.0",
     "canvas-confetti": "^1.9.3",
     "dayjs": "^1.11.13",
     "fumadocs-core": "16.14.3",

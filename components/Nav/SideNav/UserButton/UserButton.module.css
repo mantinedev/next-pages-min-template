@@ -8,3 +8,48 @@
     background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8));
   }
 }
+
+.blobFlyIn {
+  display: inline-block;
+  animation: blobFlyIn 1.2s linear;
+}
+
+/* transform stops as fractions of the start vector (--blob-dx/--blob-dy, set
+   inline from the confetti click point) so the path always starts there. */
+@keyframes blobFlyIn {
+  0% {
+    transform: translate(var(--blob-dx), var(--blob-dy)) scale(0.25) rotate(-25deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  20% {
+    transform: translate(calc(var(--blob-dx) * 0.767), calc(var(--blob-dy) * 0.733)) scale(0.9)
+      rotate(-10deg);
+  }
+  35% {
+    transform: translate(calc(var(--blob-dx) * 0.52), calc(var(--blob-dy) * 0.422)) scale(1.9)
+      rotate(10deg);
+  }
+  48% {
+    transform: translate(calc(var(--blob-dx) * 0.333), calc(var(--blob-dy) * 0.222)) scale(2.3)
+      rotate(16deg);
+  }
+  62% {
+    transform: translate(calc(var(--blob-dx) * 0.173), calc(var(--blob-dy) * 0.078)) scale(1.7)
+      rotate(2deg);
+  }
+  75% {
+    transform: translate(calc(var(--blob-dx) * 0.073), calc(var(--blob-dy) * 0.011)) scale(1.15)
+      rotate(-6deg);
+  }
+  88% {
+    transform: translate(calc(var(--blob-dx) * 0.013), calc(var(--blob-dy) * -0.017)) scale(0.9)
+      rotate(3deg);
+  }
+  100% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}

@@ -7,6 +7,7 @@ import { createLinkData } from './SideNav/SideNav';
 import cx from 'clsx';
 
 import confetti from 'canvas-confetti';
+import { activateBlobatar } from '@/lib/blobatarEasterEgg';
 import { useUser } from '@clerk/nextjs';
 import { useEffect, useMemo } from 'react';
 import { useRouter } from 'next/router';
@@ -104,11 +105,13 @@ export default function Nav({ children }: { children: React.ReactNode }) {
   // }
 
   function fireConfetti() {
+    const origin = { x: 0.5, y: 0.6 };
     confetti({
       particleCount: 100,
       spread: 70,
-      origin: { y: 0.6 },
+      origin,
     });
+    activateBlobatar({ x: origin.x * window.innerWidth, y: origin.y * window.innerHeight });
   }
 
   useEffect(() => {

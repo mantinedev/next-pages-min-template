@@ -3239,6 +3239,21 @@ __metadata:
   languageName: node
   linkType: hard
 
+"blobatar@npm:^2.0.0":
+  version: 2.7.0
+  resolution: "blobatar@npm:2.7.0"
+  peerDependencies:
+    react: ">=18"
+    vue: ">=3"
+  peerDependenciesMeta:
+    react:
+      optional: true
+    vue:
+      optional: true
+  checksum: 10c0/5ea1a585b325d39741ff7941d3b84c9d2f54d8d1d27292b0b6d4cd16b03d36df148f03969f58122436e83be7521bd042d9adb18766fe44ce2fb0349b123427b5
+  languageName: node
+  linkType: hard
+
 "boxen@npm:^8.0.1":
   version: 8.0.1
   resolution: "boxen@npm:8.0.1"
@@ -6089,6 +6104,7 @@ __metadata:
     "@types/node": "npm:24.3.3"
     "@types/react": "npm:19.2.14"
     "@types/react-dom": "npm:^19.2.1"
+    blobatar: "npm:^2.0.0"
     canvas-confetti: "npm:^1.9.3"
     concurrently: "npm:^10.0.0"
     dayjs: "npm:^1.11.13"

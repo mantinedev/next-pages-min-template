@@ -4,6 +4,7 @@ import {
   IconLogout,
   IconMoon,
   IconSun,
+  IconMoodSmile,
 } from '@tabler/icons-react';
 import {
   Avatar,
@@ -17,10 +18,38 @@ import {
 } from '@mantine/core';
 import classes from './UserButton.module.css';
 import { useAuth, useUser } from '@clerk/nextjs';
+import { Blobatar } from 'blobatar/react';
+import 'blobatar/motion.css';
+import { useLayoutEffect, useRef, useState } from 'react';
+import {
+  useBlobatarActive,
+  useBlobatarUnlocked,
+  toggleBlobatar,
+  consumeBlobatarEntrance,
+} from '@/lib/blobatarEasterEgg';
 
 export function UserButton() {
   const { signOut, isSignedIn } = useAuth();
   const { isLoaded, user } = useUser();
+  const blobatarActive = useBlobatarActive();
+  const blobatarUnlocked = useBlobatarUnlocked();
+  const [playEntrance, setPlayEntrance] = useState(false);
+  const [entranceStyle, setEntranceStyle] = useState<React.CSSProperties>();
+  const wasActive = useRef(blobatarActive);
+  const blobRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    if (blobatarActive && !wasActive.current) {
+      const origin = consumeBlobatarEntrance();
+      if (origin && blobRef.current) {
+        const rect = blobRef.current.getBoundingClientRect();
+        const dx = origin.x - (rect.left + rect.width / 2);
+        const dy = origin.y - (rect.top + rect.height / 2);
+        setEntranceStyle({ '--blob-dx': `${dx}px`, '--blob-dy': `${dy}px` } as React.CSSProperties);
+      }
+      setPlayEntrance(Boolean(origin));
+    }
+    wasActive.current = blobatarActive;
+  }, [blobatarActive]);
   const { setColorScheme } = useMantineColorScheme();
   const computedColorScheme = useComputedColorScheme();
 
@@ -57,7 +86,23 @@ export function UserButton() {
       <Menu.Target>
         <UnstyledButton className={classes.user}>
           <Group>
-            {user.imageUrl ? (
+            {blobatarActive ? (
+              <span
+                ref={blobRef}
+                className={playEntrance ? classes.blobFlyIn : undefined}
+                style={playEntrance ? entranceStyle : undefined}
+              >
+                <Blobatar
+                  name={
+                    user.primaryEmailAddress?.emailAddress ??
+                    user.emailAddresses[0]?.emailAddress ??
+                    user.id
+                  }
+                  animate="always"
+                  size={38}
+                />
+              </span>
+            ) : user.imageUrl ? (
               <Avatar src={user.imageUrl} radius="xl" />
             ) : (
               <Avatar radius="xl" name={user.fullName ?? ''} />
@@ -89,6 +134,12 @@ export function UserButton() {
         >
           {computedColorScheme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
         </Menu.Item>
+
+        {blobatarUnlocked && (
+          <Menu.Item leftSection={<IconMoodSmile size={16} />} onClick={toggleBlobatar}>
+            {blobatarActive ? 'Disable blobatar' : 'Enable blobatar'}
+          </Menu.Item>
+        )}
 
         <Menu.Divider />
         <Menu.Label>Account</Menu.Label>
