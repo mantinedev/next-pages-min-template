@@ -3,16 +3,24 @@
 #
 # - Use the common git dir directly: `git rev-parse --git-path hooks/...` honours
 #   core.hooksPath and would return husky's own wrapper, recursing forever.
-# - OpenCommit only runs in hook mode when its script path ends with
-#   "<core.hooksPath>/prepare-commit-msg" (here ".husky/_/prepare-commit-msg"), otherwise it
-#   starts interactively and fails without a TTY. Call it through a symlink with that suffix.
+# - OpenCommit only runs in hook mode when process.argv[1] is exactly
+#   "<repo root>/<core.hooksPath>/prepare-commit-msg" (husky's own wrapper here);
+#   otherwise it runs as a CLI and calls `git commit` itself. If the installed hook is
+#   OpenCommit's JS (a symlink to cli.cjs), launch it with node and that argv[1].
 hook="$(git rev-parse --git-common-dir)/hooks/prepare-commit-msg"
 [ -x "$hook" ] || exit 0
 
-dir="$(mktemp -d)"
-mkdir -p "$dir/.husky/_"
-ln -s "$(cd "$(dirname "$hook")" && pwd)/$(basename "$hook")" "$dir/.husky/_/prepare-commit-msg"
-"$dir/.husky/_/prepare-commit-msg" "$@"
-code=$?
-rm -rf "$dir"
-exit $code
+# Git gives hooks no stdin TTY; OpenCommit's confirm prompt needs one. Attach the
+# terminal when there is one (not in GUI clients like VS Code's Source Control).
+if (: < /dev/tty) 2>/dev/null; then exec < /dev/tty; fi
+
+case "$(head -c 64 "$hook")" in
+  "#!/usr/bin/env node"*)
+    root="$(git rev-parse --show-toplevel)"
+    exec node --input-type=commonjs \
+      -e 'const [cli] = process.argv.splice(1, 1); require(cli);' \
+      -- "$(cd "$(dirname "$hook")" && pwd -P)/$(basename "$hook")" \
+      "$root/$(cd "$root" && git rev-parse --git-path hooks)/prepare-commit-msg" "$@"
+    ;;
+esac
+exec "$hook" "$@"
